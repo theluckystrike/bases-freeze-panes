@@ -29,7 +29,7 @@ Freezing works for every table view of a base in a note: embedded base files, ba
 
 <img src="https://raw.githubusercontent.com/theluckystrike/bases-freeze-panes/HEAD/docs/bases-freeze-panes.gif" alt="Scrolling a wide base down and to the right while the header row and the file name column stay put" width="720">
 
-Pro costs $15 one time or $5 a month: [Sponsor](https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=bases-freeze-panes) or [$15 one-time offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=bases-freeze-panes).
+Pro costs $15 one time or $5 a month: [Sponsor](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=bases-freeze-panes) or [$15 one-time offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=bases-freeze-panes).
 
 ### Frozen header and first column in base files
 
@@ -101,7 +101,7 @@ Each choice moves with its file or folder when you rename or move it, and goes a
 A wide view may need frozen columns while a narrow view does not. Open the view, then run "Set frozen panes for the current view". In a note, it needs exactly one embedded view.
 
 - "Freeze this view" and "Freeze the header row" are free. Header off also removes the height cap of an embedded view.
-- "Frozen columns" sets 0 to 3 columns for the view. This needs Pro.
+- "Frozen columns" sets 0 to 3 columns for the view. You can also run "Set frozen columns for the current view" directly. This needs Pro.
 - "Use the file choice" removes the view choice.
 
 A view choice is saved with the open file, so a base-tab choice does not reach notes that embed the view. It wins over the file choice, but a file that is off stays off. A renamed view leaves its old `file > view` choice in the settings to delete. Markdown and Dataview tables ignore view choices.
@@ -169,11 +169,11 @@ No. It writes only its own settings file, `data.json` in the plugin folder.
 
 ### What happens after an Obsidian update?
 
-The plugin checks the Bases table before it changes anything. If a future update changes the table, columns stop freezing and the settings tab says so. The header row keeps working.
+The plugin checks the table first. If an update changes it, columns pause and Settings notes why. The header row still freezes.
 
-### Why is the outline of the selected cell not visible in a frozen column?
+### Why is the cell outline hidden in a frozen column?
 
-The core app draws that outline in a separate layer. You can still click and edit the cell.
+Obsidian draws that outline in another layer. Clicking and editing still work.
 
 ### Does it work for cards and list views?
 
@@ -185,7 +185,7 @@ The core features are free. Pro features need a GitHub Sponsors sponsorship of t
 
 [One payment turns on Pro in every NoteMods plugin](https://notemods.com/pro/).
 
-GitHub handles the payment. Sponsor at https://github.com/sponsors/theluckystrike?frequency=one-time&metadata_source=bases-freeze-panes. You need no account for the free features. Pro needs the GitHub account that sponsors.
+GitHub handles the payment. Sponsor at https://notemods.com/pro/go?p=bases-freeze-panes&s=readme. You need no account for the free features. Pro needs the GitHub account that sponsors.
 
 Until you select "Sign in with GitHub" in the settings, Bases Freeze Panes makes no network requests. Sign in uses the GitHub device flow. Bases Freeze Panes sends its public client ID and the scope `read:user` to `https://github.com/login/device/code` and shows you a code. While you enter the code at https://github.com/login/device, it asks `https://github.com/login/oauth/access_token` every few seconds to check the sign-in status. The scope permits profile reads only. GitHub needs this access to show the sponsorship tier. It grants no repository scope and no write access.
 

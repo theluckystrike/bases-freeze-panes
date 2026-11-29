@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { App } from 'obsidian-test-mocks/obsidian';
-import BasesFreezePanesPlugin from '../src/main';
+import BasesFreezePanesPlugin, { ViewChoiceModal } from '../src/main';
+import { proGoUrl } from '../src/pro';
 import { DEFAULT_SETTINGS } from '../src/scope';
 import { choiceRows, describeViewChoice } from '../src/settings';
 import manifest from '../manifest.json';
@@ -296,5 +297,38 @@ describe('the list of single-file choices', () => {
 		expect(rows[2]?.desc).toBe('3 frozen columns. Needs pro; the file choice applies until pro is on.');
 		expect(rows[3]?.desc).toBe('Header row not frozen.');
 		expect(describeViewChoice({ header: true, columns: 1 }, true)).toBe('Header row frozen. 1 frozen column.');
+	});
+});
+
+describe('per-view columns command and contextual upgrade card', () => {
+	it('builds measured /pro/go URLs and gates setViewColumns on Pro', async () => {
+		expect(proGoUrl('view-modal')).toBe('https://notemods.com/pro/go?p=bases-freeze-panes&s=view-modal');
+		expect(proGoUrl('view-columns')).toBe('https://notemods.com/pro/go?p=bases-freeze-panes&s=view-columns');
+		const app = App.createConfigured__({ files: { 'Books.base': 'views: []' } });
+		const plugin = new BasesFreezePanesPlugin(app as never, manifest as never);
+		await plugin.loadSettings();
+		vi.spyOn(plugin, 'saveData').mockResolvedValue();
+		const file = app.vault.getFileByPath('Books.base')!;
+		const target = { file: file as never, view: 'Wide' };
+
+		// Free: refused and settings unchanged.
+		expect(await plugin.setViewColumns(target, 3)).toBe(false);
+		expect(plugin.settings.files['Books.base']).toBeUndefined();
+
+		// Free ViewChoiceModal shows contextual /pro/go upgrade card.
+		const modal = new ViewChoiceModal(app as never, plugin, target);
+		modal.onOpen();
+		const link = modal.contentEl.querySelector<HTMLAnchorElement>('.bfp-pro-card-link');
+		expect(link?.getAttribute('href')).toBe('https://notemods.com/pro/go?p=bases-freeze-panes&s=view-modal');
+
+		// Pro: sets 2 or 3 columns for the view and hides upgrade card.
+		vi.spyOn(plugin, 'isPro').mockReturnValue(true);
+		expect(await plugin.setViewColumns(target, 3)).toBe(true);
+		expect(plugin.settings.files['Books.base']?.views?.Wide?.columns).toBe(3);
+		expect(await plugin.setViewColumns(target, 2)).toBe(true);
+		expect(plugin.settings.files['Books.base']?.views?.Wide?.columns).toBe(2);
+		const proModal = new ViewChoiceModal(app as never, plugin, target);
+		proModal.onOpen();
+		expect(proModal.contentEl.querySelector('.bfp-pro-card')).toBeNull();
 	});
 });

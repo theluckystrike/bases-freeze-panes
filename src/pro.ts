@@ -1,6 +1,14 @@
 // Pro through GitHub Sponsors (packages/license, github.ts). product.yaml pro: holds the same values; fx check compares them.
 import type { SponsorsConfig } from './license/index';
 
+export const PRO_PLUGIN_ID = 'bases-freeze-panes';
+
+/** Measured upgrade link routed through notemods.com/pro/go with plugin id and surface tag. */
+export function proGoUrl(surface: string): string {
+	const s = surface.toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 32) || 'plugin';
+	return `https://notemods.com/pro/go?p=${PRO_PLUGIN_ID}&s=${s}`;
+}
+
 export const SPONSORS: SponsorsConfig = {
 	// Public client id of the seller's OAuth App (device flow on, no client secret anywhere).
 	clientId: 'Ov23lic5UPGPZqhBlBGg',

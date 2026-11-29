@@ -1,10 +1,10 @@
 import { Modal, Notice, Plugin, Setting, SuggestModal, TFile, type App, type WorkspaceLeaf } from 'obsidian';
 import type { SponsorsManager } from './license/index';
-import { WHAT_PRO_TITLE, createGitHubSponsors, showProNoticeWithWhatPro } from './license/github-obsidian';
+import { WHAT_PRO_TITLE, createGitHubSponsors, proNoticeKind, showProNoticeWithWhatPro } from './license/github-obsidian';
 import { MAX_FROZEN } from './layout';
 import { NoteTables, type NoteTableScope } from './note-tables';
 import { END_CLASS, FROZEN_CLASS, LAST_CLASS, ROW_CLASS, installColumnPatch, type ColumnPatch } from './patch';
-import { SPONSORS } from './pro';
+import { SPONSORS, proGoUrl } from './pro';
 import { DEFAULT_SETTINGS, MAX_VIEWS, effectiveFor, fileChoiceOf, normalizeSettings, removeFile, renameFile, viewChoiceOf, withFileChoice, withoutFileLevel, withViewChoice, type FreezeSettings, type ViewChoice } from './scope';
 import { BasesFreezePanesSettingTab } from './settings';
 import { setupHello } from './hello/index';
@@ -116,6 +116,26 @@ export default class BasesFreezePanesPlugin extends Plugin {
 			},
 		});
 
+		this.addCommand({
+			id: 'set-view-columns',
+			name: 'Set frozen columns for the current view',
+			checkCallback: (checking) => {
+				const target = this.currentViewTarget();
+				if (!target) return false;
+				if (!checking) {
+					this.proOnly(
+						'Frozen columns for one view',
+						() => {
+							const fallback = effectiveFor(this.settings, target.file.path, this.isPro()).columns;
+							new ColumnsModal(this.app, fallback, (columns) => void this.setViewColumns(target, columns), 'Frozen columns for this view', `Use the file choice (${fallback})`).open();
+						},
+						'view-columns',
+					);
+				}
+				return true;
+			},
+		});
+
 		this.app.workspace.onLayoutReady(() => {
 			this.patch = installColumnPatch(
 				this.app,
@@ -173,16 +193,29 @@ export default class BasesFreezePanesPlugin extends Plugin {
 		openWhatPro(this.app, this.pro, this.manifest.id, this.manifest.name);
 	}
 
+	/** True when the user is on the free tier and not waiting on a sponsorship recheck. */
+	canPitchPro(): boolean {
+		if (this.isPro()) return false;
+		return !this.pro || proNoticeKind(this.pro) === 'pitch';
+	}
+
 	/**
 	 * Runs a Pro action. Without Pro it shows the shared Pro notice with the same text as before, plus a "What Pro adds"
-	 * link, and does nothing. feature names the action for the reader of the code.
+	 * link and a contextual /pro/go link, and does nothing. feature names the action for the reader of the code.
 	 */
-	proOnly(feature: string, action: () => void): void {
+	proOnly(feature: string, action: () => void, surface = 'notice'): void {
 		if (this.pro?.isPro()) {
 			action();
 			return;
 		}
-		showProNoticeWithWhatPro(this.pro, 'This is a pro feature.', () => this.openWhatPro());
+		const notice = showProNoticeWithWhatPro(this.pro, 'This is a pro feature.', () => this.openWhatPro());
+		const host = (notice as Partial<{ messageEl: HTMLElement }> | null)?.messageEl;
+		if (!host || !this.canPitchPro()) return;
+		host.createDiv({ cls: 'bfp-pro-notice-go' }).createEl('a', {
+			cls: 'bfp-pro-go',
+			text: 'See Pro options',
+			attr: { href: proGoUrl(surface), target: '_blank', rel: 'noopener' },
+		});
 	}
 
 	isPro(): boolean {
@@ -410,6 +443,22 @@ export default class BasesFreezePanesPlugin extends Plugin {
 		new Notice(off ? `Frozen panes on for ${file.basename}.` : `Frozen panes off for ${file.basename}.`);
 	}
 
+	/** Pro: sets or clears the frozen column count (0..3) for one named view of a file. */
+	async setViewColumns(target: ViewTarget, columns: number | null): Promise<boolean> {
+		if (!this.isPro()) {
+			this.proOnly('Frozen columns for one view', () => undefined, 'view-columns');
+			return false;
+		}
+		const current = viewChoiceOf(fileChoiceOf(this.settings, target.file.path), target.view) ?? {};
+		const next: ViewChoice = { ...current, columns: columns ?? undefined };
+		const clean = next.off === undefined && next.header === undefined && next.columns === undefined ? null : next;
+		const ok = await this.setViewChoice(target.file.path, target.view, clean);
+		if (!ok) return false;
+		const count = effectiveFor(this.settings, target.file.path, this.isPro(), target.view).columns;
+		new Notice(`${target.view}: ${count} frozen ${count === 1 ? 'column' : 'columns'}.`);
+		return true;
+	}
+
 	private async setFileColumns(file: TFile, columns: number | null): Promise<void> {
 		const current = fileChoiceOf(this.settings, file.path) ?? {};
 		this.settings = withFileChoice(this.settings, file.path, { ...current, columns: columns ?? undefined });
@@ -424,19 +473,21 @@ interface ColumnsChoice {
 	columns: number | null;
 }
 
-/** Picks 0 to 3 frozen columns for one file, or the default. */
+/** Picks 0 to 3 frozen columns for one file or view, or the fallback default. */
 class ColumnsModal extends SuggestModal<ColumnsChoice> {
 	constructor(
 		app: App,
 		private readonly fallback: number,
 		private readonly onPick: (columns: number | null) => void,
+		placeholder = 'Frozen columns for this file',
+		private readonly fallbackLabel = `Use the default (${fallback})`,
 	) {
 		super(app);
-		this.setPlaceholder('Frozen columns for this file');
+		this.setPlaceholder(placeholder);
 	}
 
 	getSuggestions(query: string): ColumnsChoice[] {
-		const choices: ColumnsChoice[] = [{ label: `Use the default (${this.fallback})`, columns: null }];
+		const choices: ColumnsChoice[] = [{ label: this.fallbackLabel, columns: null }];
 		for (let n = 0; n <= MAX_FROZEN; n++) choices.push({ label: `${n} frozen ${n === 1 ? 'column' : 'columns'}`, columns: n });
 		const q = query.trim().toLowerCase();
 		return choices.filter((c) => c.label.toLowerCase().includes(q));
@@ -524,6 +575,21 @@ export class ViewChoiceModal extends Modal {
 						void this.save({ ...choice, columns: value === COLUMNS_FROM_FILE ? undefined : Number(value) });
 					});
 			});
+		if (!pro && this.plugin.canPitchPro()) {
+			const card = contentEl.createDiv({ cls: 'bfp-pro-card' });
+			card.createSpan({ text: 'Pro freezes 2 or 3 columns per view and keeps separate settings for each view.' });
+			const actions = card.createDiv({ cls: 'bfp-pro-card-actions' });
+			actions.createEl('a', {
+				cls: 'bfp-pro-card-link',
+				text: 'Get Pro',
+				attr: { href: proGoUrl('view-modal'), target: '_blank', rel: 'noopener' },
+			});
+			const whatBtn = actions.createEl('button', { text: WHAT_PRO_TITLE, attr: { type: 'button' } });
+			whatBtn.addEventListener('click', () => {
+				this.close();
+				this.plugin.openWhatPro();
+			});
+		}
 		new Setting(contentEl).addButton((button) =>
 			button.setButtonText('Use the file choice').onClick(() => {
 				void this.plugin.setViewChoice(file.path, view, null).then(() => this.close());

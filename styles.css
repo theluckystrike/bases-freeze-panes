@@ -191,3 +191,28 @@
 	z-index: 1;
 	background-color: var(--background-secondary);
 }
+
+/* Contextual Pro upgrade card in the per-view modal. */
+.bfp-pro-card {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--size-4-2);
+	margin: var(--size-4-2) 0;
+	padding: var(--size-4-2) var(--size-4-3);
+	border: var(--border-width) solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background-color: var(--background-secondary);
+	font-size: var(--font-ui-small);
+}
+
+.bfp-pro-card-actions {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-4-2);
+}
+
+.bfp-pro-card-link {
+	font-weight: var(--font-semibold);
+}
