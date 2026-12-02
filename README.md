@@ -163,21 +163,16 @@ Delete an entry in "Choices for single files" to remove it. If a saved value is 
 
 The core table draws only visible cells to stay fast on large bases. After you scroll right, the first-column cells leave the page. The plugin keeps and pins them.
 
-### Does it change my base files or notes?
+## NoteMods Pro
 
-No. It writes only its own settings file, `data.json` in the plugin folder.
+One sponsorship unlocks Pro in this plugin and across the full NoteMods collection. Lock in the $15 lifetime tier on [GitHub Sponsors](https://github.com/sponsors/theluckystrike) before December 31, when the lifetime price moves from $15 to $29.
 
-### What happens after an Obsidian update?
+| Plan | Price | Included |
+| --- | --- | --- |
+| Free | $0 | Core features with no account required |
+| NoteMods Pro | $5 monthly or $15 lifetime through Dec 31 ($29 after) | All Pro features in this plugin and every NoteMods plugin |
 
-The plugin checks the table first. If an update changes it, columns pause and Settings notes why. The header row still freezes.
-
-### Why is the cell outline hidden in a frozen column?
-
-Obsidian draws that outline in another layer. Clicking and editing still work.
-
-### Does it work for cards and list views?
-
-No. Only table views.
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
 ## Payment, account and network
 
