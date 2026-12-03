@@ -158,6 +158,7 @@ export function normalizeSettings(saved: unknown): FreezeSettings {
 
 /** Returns new settings with the file's choice set; an empty choice removes the entry. */
 export function withFileChoice(settings: FreezeSettings, path: string, choice: FileChoice): FreezeSettings {
+	if (path.length === 0) return settings;
 	const files = { ...settings.files };
 	const clean = normalizeChoice(choice);
 	if (clean) files[path] = clean;
@@ -196,6 +197,7 @@ function isAtOrUnder(key: string, path: string): boolean {
 
 /** Moves the choices of a renamed or moved file, or of the files in a renamed or moved folder. */
 export function renameFile(settings: FreezeSettings, oldPath: string, newPath: string): FreezeSettings {
+	if (oldPath.length === 0 || newPath.length === 0 || oldPath === newPath) return settings;
 	// Own keys only, so a folder named "constructor" never matches an Object prototype key.
 	const keys = Object.keys(settings.files).filter((key) => isAtOrUnder(key, oldPath));
 	if (keys.length === 0) return settings;
@@ -210,6 +212,7 @@ export function renameFile(settings: FreezeSettings, oldPath: string, newPath: s
 
 /** Removes the choices of a deleted file, or of the files in a deleted folder. */
 export function removeFile(settings: FreezeSettings, path: string): FreezeSettings {
+	if (path.length === 0) return settings;
 	const keys = Object.keys(settings.files).filter((key) => isAtOrUnder(key, path));
 	if (keys.length === 0) return settings;
 	const files = { ...settings.files };

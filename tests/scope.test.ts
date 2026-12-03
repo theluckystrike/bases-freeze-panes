@@ -88,6 +88,15 @@ describe('file choices', () => {
 		s = withFileChoice(s, 'Books.base', { off: true });
 		expect(removeFile(s, 'Books').files).toEqual({ 'Books.base': { off: true } });
 	});
+
+	it('ignores empty paths and no-op renames', () => {
+		const s = withFileChoice(DEFAULT_SETTINGS, 'Books.base', { off: true });
+		expect(withFileChoice(s, '', { off: true })).toBe(s);
+		expect(renameFile(s, '', 'Other.base')).toBe(s);
+		expect(renameFile(s, 'Books.base', '')).toBe(s);
+		expect(renameFile(s, 'Books.base', 'Books.base')).toBe(s);
+		expect(removeFile(s, '')).toBe(s);
+	});
 });
 
 describe('normalizeSettings', () => {
