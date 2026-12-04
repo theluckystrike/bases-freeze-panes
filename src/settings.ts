@@ -1,5 +1,5 @@
 import { PluginSettingTab, type SettingDefinition, type SettingDefinitionItem } from 'obsidian';
-import { sponsorsSettingItemsWithWhatPro } from './license/github-obsidian';
+import { proValueCardSettingItem, sponsorsSettingItemsWithWhatPro } from './license/github-obsidian';
 import { MAX_FROZEN } from './layout';
 import { PRO_UI } from './pro';
 import { DEFAULT_SETTINGS, EMBED_HEIGHT_MAX, EMBED_HEIGHT_MIN, FREE_COLUMNS, normalizeSettings, type FileChoice, type FreezeSettings, type ViewChoice } from './scope';
@@ -67,6 +67,19 @@ export class BasesFreezePanesSettingTab extends PluginSettingTab {
 		const rows = choiceRows(this.plugin.settings, pro());
 		const fileItems: SettingDefinition[] = rows.map((row) => ({ name: row.name, desc: row.desc }));
 		return [
+			...(!pro()
+				? [
+						proValueCardSettingItem({
+							pluginId: 'bases-freeze-panes',
+							surface: 'settings',
+							proFeatures: [
+								'Freeze 2 or 3 leading columns on the left in wide Bases tables',
+								'Set per-file and per-view frozen column counts across your vault',
+								'Pin the last column to the right edge or pin any visible property next to frozen columns',
+							],
+						}),
+					]
+				: []),
 			...(this.plugin.pro ? sponsorsSettingItemsWithWhatPro(this.plugin.pro, PRO_UI, () => this.plugin.openWhatPro()) : []),
 			{
 				name: 'Freeze panes',
