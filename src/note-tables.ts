@@ -68,6 +68,9 @@ class NoteTableRoot {
 			}
 			box.toggleClass('bfp-note-header', header);
 			box.toggleClass('bfp-note-column', column);
+			box.setAttribute('role', 'region');
+			box.setAttribute('aria-label', 'Scrollable table');
+			box.setAttribute('tabindex', '0');
 			box.setCssProps({ '--bfp-note-height': `${height}px` });
 		}
 		this.observer.observe(root, { childList: true, subtree: true });
@@ -79,6 +82,9 @@ class NoteTableRoot {
 			box.replaceWith(...Array.from(box.childNodes));
 		} else {
 			box.removeClass('bfp-note-table', 'bfp-note-header', 'bfp-note-column');
+			box.removeAttribute('role');
+			box.removeAttribute('aria-label');
+			box.removeAttribute('tabindex');
 			box.style.removeProperty('--bfp-note-height');
 		}
 	}

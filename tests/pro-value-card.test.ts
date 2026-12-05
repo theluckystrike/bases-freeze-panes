@@ -16,9 +16,9 @@ import manifest from '../manifest.json';
 
 describe('pro-value-card CRO', () => {
 	it('exports the updated $29 lifetime headline, CTA, and checkout invariants', () => {
-		expect(PRO_VALUE_HEADLINE).toBe('One $29 payment unlocks lifetime Pro across 260+ NoteMods plugins');
+		expect(PRO_VALUE_HEADLINE).toBe('One $29 payment unlocks lifetime Pro across 278+ NoteMods plugins');
 		expect(PRO_VALUE_CTA_TEXT).toBe('Unlock lifetime Pro ($29 once)');
-		expect(PRO_BRAT_CTA_TEXT).toBe('Install 123+ Bases and MCP plugins via BRAT');
+		expect(PRO_BRAT_CTA_TEXT).toBe('Install 141+ Bases and MCP plugins via BRAT');
 		expect(PRO_SPONSOR_CHECKOUT_URL).toBe('https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565');
 		expect(PRO_MONTHLY_CHECKOUT_URL).toBe(
 			'https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564&frequency=recurring',
@@ -73,7 +73,7 @@ describe('pro-value-card CRO', () => {
 
 		const compareLink = setting.controlEl.querySelector<HTMLAnchorElement>('a.pf-pro-value-card-cta');
 		expect(compareLink?.getAttribute('href')).toBe(`https://notemods.com/pro/go?p=${manifest.id}&s=settings`);
-		expect(compareLink?.textContent).toBe('Compare all 260+ Pro plugins');
+		expect(compareLink?.textContent).toBe('Compare all 278+ Pro plugins');
 
 		const bullets = [...setting.descEl.querySelectorAll('ul.pf-pro-value-card-features li')].map((el) => el.textContent);
 		expect(bullets).toEqual(['Bullet A', 'Bullet B', 'Bullet C']);

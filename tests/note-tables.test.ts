@@ -28,9 +28,15 @@ describe('rendered note tables', () => {
 		tables.sync([scope]);
 		expect(table.parentElement).toBe(wrapper);
 		expect(root.querySelectorAll('.bfp-note-table')).toHaveLength(1);
+		expect(wrapper.getAttribute('role')).toBe('region');
+		expect(wrapper.getAttribute('aria-label')).toBe('Scrollable table');
+		expect(wrapper.getAttribute('tabindex')).toBe('0');
 		tables.clear();
 		expect(table.parentElement).toBe(wrapper);
 		expect(wrapper.className).toBe('table-wrapper');
+		expect(wrapper.hasAttribute('role')).toBe(false);
+		expect(wrapper.hasAttribute('aria-label')).toBe(false);
+		expect(wrapper.hasAttribute('tabindex')).toBe(false);
 		expect(button.parentElement).toBe(wrapper);
 		expect(wrapper.style.getPropertyValue('--bfp-note-height')).toBe('');
 	});

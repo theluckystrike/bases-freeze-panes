@@ -315,13 +315,19 @@ describe('per-view columns command and contextual upgrade card', () => {
 		expect(await plugin.setViewColumns(target, 3)).toBe(false);
 		expect(plugin.settings.files['Books.base']).toBeUndefined();
 
-		// Free ViewChoiceModal shows contextual /pro/go upgrade card.
+		// Free ViewChoiceModal shows contextual /pro/go upgrade card and disables reset when no override exists.
 		const modal = new ViewChoiceModal(app as never, plugin, target);
 		modal.onOpen();
+		const card = modal.contentEl.querySelector<HTMLElement>('.bfp-pro-card');
+		expect(card?.getAttribute('role')).toBe('region');
+		expect(card?.getAttribute('aria-label')).toBe('Pro features for frozen views');
 		const link = modal.contentEl.querySelector<HTMLAnchorElement>('.bfp-pro-card-link');
 		expect(link?.getAttribute('href')).toBe('https://notemods.com/pro/go?p=bases-freeze-panes&s=view-modal');
+		expect(link?.getAttribute('aria-label')).toBe('Compare Pro plans for Bases Freeze Panes');
+		const resetBtn = modal.contentEl.querySelector<HTMLButtonElement>('button[aria-label="Reset Wide to use the file choice"]');
+		expect(resetBtn?.disabled).toBe(true);
 
-		// Pro: sets 2 or 3 columns for the view and hides upgrade card.
+		// Pro: sets 2 or 3 columns for the view, hides upgrade card, and enables reset button.
 		vi.spyOn(plugin, 'isPro').mockReturnValue(true);
 		expect(await plugin.setViewColumns(target, 3)).toBe(true);
 		expect(plugin.settings.files['Books.base']?.views?.Wide?.columns).toBe(3);
@@ -330,5 +336,7 @@ describe('per-view columns command and contextual upgrade card', () => {
 		const proModal = new ViewChoiceModal(app as never, plugin, target);
 		proModal.onOpen();
 		expect(proModal.contentEl.querySelector('.bfp-pro-card')).toBeNull();
+		const proResetBtn = proModal.contentEl.querySelector<HTMLButtonElement>('button[aria-label="Reset Wide to use the file choice"]');
+		expect(proResetBtn?.disabled).toBe(false);
 	});
 });

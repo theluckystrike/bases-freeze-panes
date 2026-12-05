@@ -576,13 +576,13 @@ export class ViewChoiceModal extends Modal {
 					});
 			});
 		if (!pro && this.plugin.canPitchPro()) {
-			const card = contentEl.createDiv({ cls: 'bfp-pro-card' });
+			const card = contentEl.createDiv({ cls: 'bfp-pro-card', attr: { role: 'region', 'aria-label': 'Pro features for frozen views' } });
 			card.createSpan({ text: 'Pro freezes 2 or 3 columns per view and keeps separate settings for each view.' });
 			const actions = card.createDiv({ cls: 'bfp-pro-card-actions' });
 			actions.createEl('a', {
 				cls: 'bfp-pro-card-link',
 				text: 'Get Pro',
-				attr: { href: proGoUrl('view-modal'), target: '_blank', rel: 'noopener' },
+				attr: { href: proGoUrl('view-modal'), target: '_blank', rel: 'noopener', 'aria-label': 'Compare Pro plans for Bases Freeze Panes' },
 			});
 			const whatBtn = actions.createEl('button', { text: WHAT_PRO_TITLE, attr: { type: 'button' } });
 			whatBtn.addEventListener('click', () => {
@@ -590,10 +590,15 @@ export class ViewChoiceModal extends Modal {
 				this.plugin.openWhatPro();
 			});
 		}
-		new Setting(contentEl).addButton((button) =>
-			button.setButtonText('Use the file choice').onClick(() => {
-				void this.plugin.setViewChoice(file.path, view, null).then(() => this.close());
-			}),
-		);
+		const hasCustomChoice = choice.off !== undefined || choice.header !== undefined || choice.columns !== undefined;
+		new Setting(contentEl).addButton((button) => {
+			button
+				.setButtonText('Use the file choice')
+				.setDisabled(!hasCustomChoice)
+				.onClick(() => {
+					void this.plugin.setViewChoice(file.path, view, null).then(() => this.close());
+				});
+			button.buttonEl.setAttribute('aria-label', `Reset ${view} to use the file choice`);
+		});
 	}
 }
