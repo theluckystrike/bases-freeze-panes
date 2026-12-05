@@ -118,4 +118,14 @@ describe('rendered note tables', () => {
 		await new Promise((resolve) => setTimeout(resolve, 10));
 		expect(root.querySelectorAll('.bfp-note-table')).toHaveLength(0);
 	});
+
+	it('uses the table caption in aria-label and guards non-positive height values', () => {
+		const { table, tables, scope } = fixture();
+		table.createEl('caption', { text: '  Quarterly totals  ' });
+		tables.sync([{ ...scope, height: 0 }]);
+		expect(table.parentElement?.getAttribute('aria-label')).toBe('Scrollable table (Quarterly totals)');
+		expect(table.parentElement?.style.getPropertyValue('--bfp-note-height')).toBe('400px');
+		tables.sync([{ ...scope, height: Number.NaN }]);
+		expect(table.parentElement?.style.getPropertyValue('--bfp-note-height')).toBe('400px');
+	});
 });

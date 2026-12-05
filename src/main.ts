@@ -596,7 +596,10 @@ export class ViewChoiceModal extends Modal {
 				.setButtonText('Use the file choice')
 				.setDisabled(!hasCustomChoice)
 				.onClick(() => {
-					void this.plugin.setViewChoice(file.path, view, null).then(() => this.close());
+					void this.plugin.setViewChoice(file.path, view, null).then(() => {
+						new Notice(`View ${view} now uses the file choice.`);
+						this.close();
+					});
 				});
 			button.buttonEl.setAttribute('aria-label', `Reset ${view} to use the file choice`);
 		});

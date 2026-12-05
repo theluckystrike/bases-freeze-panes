@@ -68,10 +68,12 @@ class NoteTableRoot {
 			}
 			box.toggleClass('bfp-note-header', header);
 			box.toggleClass('bfp-note-column', column);
+			const caption = table.querySelector('caption')?.textContent?.trim();
+			const safeHeight = Number.isFinite(height) && height > 0 ? Math.round(height) : 400;
 			box.setAttribute('role', 'region');
-			box.setAttribute('aria-label', 'Scrollable table');
+			box.setAttribute('aria-label', caption ? `Scrollable table (${caption})` : 'Scrollable table');
 			box.setAttribute('tabindex', '0');
-			box.setCssProps({ '--bfp-note-height': `${height}px` });
+			box.setCssProps({ '--bfp-note-height': `${safeHeight}px` });
 		}
 		this.observer.observe(root, { childList: true, subtree: true });
 	}
