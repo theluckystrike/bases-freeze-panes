@@ -1,10 +1,10 @@
 {
 	"id": "bases-freeze-panes",
 	"name": "Bases Freeze Panes",
-	"version": "1.5.15",
+	"version": "1.6.0",
 	"date": "2026-12-06",
 	"changes": [
-		"The Pro value card in Settings now shows direct links for both the $29 one-time lifetime tier and the $9/mo monthly tier (cancel anytime) with accessible labels."
+		"Added the Copy freeze pane diagnostics command. It copies a Markdown summary of your global defaults, saved file and view choices, column patching status, and effective freeze state for the active tab."
 	],
 	"tip": "Turn on 'Freeze Markdown and Dataview tables' to pin headers in ordinary note tables.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases Freeze Panes is one of over 100 small plugins that I make. Thank you for using it with Bases. Bases is still new, and your setups teach me a lot.",

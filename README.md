@@ -106,6 +106,10 @@ A wide view may need frozen columns while a narrow view does not. Open the view,
 
 A view choice is saved with the open file, so a base-tab choice does not reach notes that embed the view. It wins over the file choice, but a file that is off stays off. A renamed view leaves its old `file > view` choice in the settings to delete. Markdown and Dataview tables ignore view choices.
 
+### Freeze pane diagnostics
+
+Run the command "Copy freeze pane diagnostics" to copy a Markdown summary of your global settings, column patching support, saved file and view overrides, and the effective freeze state for the active file or view. This makes it quick to check why a specific table behaves the way it does or share details in a bug report.
+
 ## Install
 
 Open Settings, Community plugins, then Browse. Search for "Bases Freeze Panes". Select Install, then Enable.

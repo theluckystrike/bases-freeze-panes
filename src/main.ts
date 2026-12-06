@@ -1,6 +1,7 @@
 import { Modal, Notice, Plugin, Setting, SuggestModal, TFile, type App, type WorkspaceLeaf } from 'obsidian';
 import type { SponsorsManager } from './license/index';
 import { WHAT_PRO_TITLE, createGitHubSponsors, proNoticeKind, showProNoticeWithWhatPro } from './license/github-obsidian';
+import { formatFreezeDiagnostics } from './diagnostics';
 import { MAX_FROZEN } from './layout';
 import { NoteTables, type NoteTableScope } from './note-tables';
 import { END_CLASS, FROZEN_CLASS, LAST_CLASS, ROW_CLASS, installColumnPatch, type ColumnPatch } from './patch';
@@ -104,6 +105,13 @@ export default class BasesFreezePanesPlugin extends Plugin {
 
 		// Opens only on this command, the settings button or the link in the Pro notice. Never at startup.
 		this.addCommand({ id: 'what-pro-adds', name: WHAT_PRO_TITLE, callback: () => this.openWhatPro() });
+		this.addCommand({
+			id: 'copy-diagnostics',
+			name: 'Copy freeze pane diagnostics',
+			callback: () => {
+				void this.copyDiagnostics();
+			},
+		});
 
 		this.addCommand({
 			id: 'set-view',
@@ -238,6 +246,27 @@ export default class BasesFreezePanesPlugin extends Plugin {
 	async forgetFileChoices(): Promise<void> {
 		this.settings = { ...this.settings, files: {} };
 		await this.saveAndRefresh();
+	}
+
+	/** Builds a Markdown summary of global and effective freeze pane state and copies it to the clipboard. */
+	async copyDiagnostics(): Promise<string> {
+		const activeFile = this.app.workspace.getActiveFile();
+		const viewTarget = this.currentViewTarget();
+		const report = formatFreezeDiagnostics({
+			version: this.manifest.version,
+			pro: this.isPro(),
+			columnsSupported: this.columnsSupported,
+			settings: this.settings,
+			activeFilePath: activeFile?.path ?? null,
+			activeViewName: viewTarget?.view ?? null,
+		});
+		try {
+			await navigator.clipboard.writeText(report);
+			new Notice('Copied freeze pane diagnostics to the clipboard.');
+		} catch {
+			new Notice('Could not copy diagnostics to the clipboard.');
+		}
+		return report;
 	}
 
 	/**
