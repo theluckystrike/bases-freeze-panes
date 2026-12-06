@@ -1,10 +1,10 @@
 {
 	"id": "bases-freeze-panes",
 	"name": "Bases Freeze Panes",
-	"version": "1.5.14",
+	"version": "1.5.15",
 	"date": "2026-12-06",
 	"changes": [
-		"Frozen note tables now include table captions in their ARIA region labels, guard against invalid table heights, and show a confirmation notice when resetting a view to the file choice."
+		"The Pro value card in Settings now shows direct links for both the $29 one-time lifetime tier and the $9/mo monthly tier (cancel anytime) with accessible labels."
 	],
 	"tip": "Turn on 'Freeze Markdown and Dataview tables' to pin headers in ordinary note tables.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases Freeze Panes is one of over 100 small plugins that I make. Thank you for using it with Bases. Bases is still new, and your setups teach me a lot.",
